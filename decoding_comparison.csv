@@ -1,0 +1,19 @@
+Prompt,Method,Distinct-token ratio,Output
+"Water, water,",Greedy,0.35,"water , water , and roared , , and , , the , the was the fog deep the fog deep the fog deep"
+"Water, water,",Temp 0.5,0.85,"water , water , idle roared . drink idle ate like . flew , drink <unk> it in if to ' split every deep"
+"Water, water,",Temp 1.0,1.0,"water , water , idle roared fog"
+"Water, water,",Temp 1.5,1.0,"water , water , idle roared fog"
+"Water, water,",Top-k (k=5),0.65,"water , water , ; water . , and slimy , yea to , nor and ' , and all ' been had ,"
+"Water, water,",Top-p (p=0.9),1.0,"water , water , idle roared sprung"
+The ice was,Greedy,0.45,"the ice was around a , and , and , , the ! , and as , the had had had ' ,"
+The ice was,Temp 0.5,1.0,the ice was s roared fog
+The ice was,Temp 1.0,1.0,the ice was s roared fog
+The ice was,Temp 1.5,1.0,the ice was s roared fog
+The ice was,Top-k (k=5),0.55,"the ice was ice roared roared , and as , and was should , and everywhere been had had ' been had ,"
+The ice was,Top-p (p=0.9),0.9,the ice was s roared . drink idle ate like . things ! drink for it in if to moon split every deep
+"Day after day,",Greedy,0.4,"day after day , and roared , , and , , the ! , and as , the had had had ' , the"
+"Day after day,",Temp 0.5,0.85,"day after day , idle roared . drink idle ate like . flew , drink <unk> it in if to ' split every deep"
+"Day after day,",Temp 1.0,1.0,"day after day , idle roared fog"
+"Day after day,",Temp 1.5,1.0,"day after day , idle roared fog"
+"Day after day,",Top-k (k=5),0.65,"day after day , ; water . , and slimy like was flew , nor and ' , and all had had had ,"
+"Day after day,",Top-p (p=0.9),1.0,"day after day , idle roared sprung"
