@@ -269,8 +269,6 @@ templated prompts (name, object, place) and split 90% train, 5% validation and
 
 Random-guess perplexity equals the vocabulary size. Best epoch: _add_.
 
-![Chapter 4 results](ch4_results.png)
-
 **Comparison with Qwen3-0.6B.** Both models continue the same prompts, saved in
 `ch4_comparison.csv`. This is qualitative. Qwen receives an instruction, TinyGPT
 continues raw text, and the two use different tokenizers, so their perplexities
@@ -364,30 +362,6 @@ print(model.generate("Water, water,", max_new_tokens=15, temperature=0.8, top_k=
 
 ```python
 model.load_state_dict(torch.load("tinygpt_best.pt", map_location="cpu"))
-```
-
----
-
-## Results
-
-Chapter 3. Fill in after running the notebook.
-
-| Metric | Value |
-|---|---|
-| Best epoch | _add value_ |
-| Best validation loss | _add value_ |
-| Best validation perplexity | _add value_ |
-| Random-guess perplexity (V) | _add value_ |
-| Generalization gap (val - train loss) | _add value_ |
-| Best configuration found | _add value_ |
-
-Chapter 4 results are in the [Chapter 4](#chapter-4-training-on-qwen-generated-stories) section.
-
-Add screenshots of your plots, for example:
-
-```markdown
-![Training curves](images/training_curves.png)
-![Attention heatmap](images/attention_heatmap.png)
 ```
 
 ---
