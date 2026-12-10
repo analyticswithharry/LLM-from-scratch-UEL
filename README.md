@@ -15,7 +15,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/Architecture-Decoder--only%20Transformer-8A2BE2?style=flat-square" alt="Architecture"/>
-  <img src="https://img.shields.io/badge/Parameters-74K-success?style=flat-square" alt="Parameters"/>
+  <img src="https://img.shields.io/badge/Chapters-1%20to%204-success?style=flat-square" alt="Chapters"/>
   <img src="https://img.shields.io/badge/Status-Complete-brightgreen?style=flat-square" alt="Status"/>
   <img src="https://img.shields.io/badge/GPU-Not%20required-blue?style=flat-square" alt="GPU"/>
   <img src="https://img.shields.io/badge/License-Educational-orange?style=flat-square" alt="License"/>
@@ -38,6 +38,7 @@
 - [Repository Structure](#repository-structure)
 - [Notebook Roadmap](#notebook-roadmap)
 - [Model Configuration](#model-configuration)
+- [Chapter 4: Training on Qwen-Generated Stories](#chapter-4-training-on-qwen-generated-stories)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
 - [Results](#results)
@@ -69,6 +70,7 @@ The final result is a small **decoder-only language model** that is trained, eva
 | Training | Understand cross-entropy, backpropagation, gradient descent and AdamW |
 | Generation | Train a small GPT-style model and generate text |
 | Evaluation | Measure validation loss, perplexity and hyperparameter effects |
+| Scaling | Train a larger model on a larger dataset with a held-out test set and compare it with a pretrained model |
 
 ---
 
@@ -148,7 +150,7 @@ Loss = -(1/N) * sum( log p(correct next token) )
 PPL  = exp(Loss)
 ```
 
-Full derivations, tensor shapes and worked examples are in the notebook.
+Full derivations, tensor shapes and worked examples are in the notebooks.
 
 ---
 
@@ -156,21 +158,36 @@ Full derivations, tensor shapes and worked examples are in the notebook.
 
 ```
 .
-├── 4084551_HemantThapa_LLM_Transformer_Project.ipynb
+├── 4084551_HemantThapa_LLM_Transformer_Project.ipynb   (Chapters 1 to 3)
+├── ch4_tinygpt_training.ipynb                          (Chapter 4)
 ├── tinygpt_best.pt
+├── ch4_tinygpt_best.pt
 ├── experiment_results.csv
 ├── decoding_comparison.csv
+├── ch4_scores.csv
+├── ch4_comparison.csv
+├── ch4_results.png
+├── data/
+│   └── ch4_qwen_stories.json
 ├── requirements.txt
+├── .gitignore
 └── README.md
 ```
 
 | File | Description |
 |---|---|
-| `4084551_HemantThapa_LLM_Transformer_Project.ipynb` | Theory, math, code, training and experiments |
-| `tinygpt_best.pt` | Best model weights (lowest validation loss) |
+| `4084551_HemantThapa_LLM_Transformer_Project.ipynb` | Theory, math, code, training and experiments (Chapters 1 to 3) |
+| `ch4_tinygpt_training.ipynb` | Chapter 4: larger TinyGPT, Qwen-generated data, comparison, attention plots |
+| `tinygpt_best.pt` | Chapter 3 best model weights (lowest validation loss) |
+| `ch4_tinygpt_best.pt` | Chapter 4 best model weights (lowest validation loss) |
 | `experiment_results.csv` | Hyperparameter experiment results |
 | `decoding_comparison.csv` | Decoding strategy comparison |
+| `ch4_scores.csv` | Train, validation and test loss, accuracy and perplexity |
+| `ch4_comparison.csv` | TinyGPT and Qwen3-0.6B continuations of the same prompts |
+| `ch4_results.png` | Chapter 4 training curves and accuracy plot |
+| `data/ch4_qwen_stories.json` | Stories generated locally by Qwen3-0.6B |
 | `requirements.txt` | Python dependencies |
+| `.gitignore` | Excludes the large `models/` folder |
 
 ---
 
@@ -181,6 +198,7 @@ Full derivations, tensor shapes and worked examples are in the notebook.
 | **1** | Transformer Architecture | Input representation, Q/K/V, scaled attention, causal mask, multi-head attention, residuals, LayerNorm, FFN, next-token prediction |
 | **2** | Mathematical Foundations | Linear algebra, NumPy attention demo on a 10-word poem, tiny NumPy Transformer |
 | **3** | Training and Evaluation | Data preparation, training objective, validation and perplexity, decoding strategies, experiments, limitations |
+| **4** | Scaling Up | Larger TinyGPT trained on Qwen-generated stories, train/validation/test split, comparison with a pretrained model, attention heatmaps |
 
 **Chapter 3 sections**
 
@@ -194,9 +212,23 @@ Full derivations, tensor shapes and worked examples are in the notebook.
 | 3.6 | Hyperparameter experiments |
 | 3.7 | Limitations and improvements |
 
+**Chapter 4 sections**
+
+| Section | Topic |
+|---|---|
+| 4.1 | Data: Qwen-generated stories and train/validation/test split |
+| 4.2 | Model: TinyGPT (reusing Chapters 1 and 2) |
+| 4.3 | Training (reusing Chapter 3) |
+| 4.4 | Results: loss, accuracy and perplexity |
+| 4.5 | Comparison with Qwen3-0.6B |
+| 4.6 | Attention analysis |
+| 4.7 | Limitations |
+
 ---
 
 ## Model Configuration
+
+Chapter 3 model:
 
 | Setting | Value |
 |---|---|
@@ -209,6 +241,67 @@ Full derivations, tensor shapes and worked examples are in the notebook.
 | Optimizer | AdamW (lr = 0.001, weight decay = 0.01) |
 | Gradient clipping | max norm 1.0 |
 | Total parameters | **74,291** |
+
+---
+
+## Chapter 4: Training on Qwen-Generated Stories
+
+Chapter 3 showed that a small model overfits a very small text. Chapter 4
+reuses the same classes (`MultiHeadAttention`, `FeedForward`, `TransformerBlock`,
+`TinyGPT`, `ValidationTrainer`) on a larger dataset.
+
+**Data.** About 1,000 short stories were generated locally by Qwen3-0.6B from
+templated prompts (name, object, place) and split 90% train, 5% validation and
+5% test. Qwen is a model and not a dataset, so no existing corpus was used.
+
+| Setting | Chapter 3 | Chapter 4 |
+|---|---|---|
+| Embedding dimension | 64 | 128 |
+| Attention heads | 4 | 4 |
+| Layers | 2 | 4 |
+| Feed-forward size | 128 | 512 |
+| Block size | 16 | 64 |
+| Dropout | 0.1 | 0.1 |
+| Batch size / stride | 32 / 4 | 64 / 32 |
+| Epochs | 100 | 15 |
+| Parameters | 74,291 | _add value_ |
+| Vocabulary | _add value_ | _add value_ |
+
+**Results**
+
+| Split | Loss | Accuracy (%) | Perplexity |
+|---|---|---|---|
+| Train | _add_ | _add_ | _add_ |
+| Validation | _add_ | _add_ | _add_ |
+| Test | _add_ | _add_ | _add_ |
+
+Random-guess perplexity equals the vocabulary size. Best epoch: _add_.
+
+![Chapter 4 results](ch4_results.png)
+
+**Comparison with Qwen3-0.6B.** Both models continue the same prompts, saved in
+`ch4_comparison.csv`. This is qualitative. Qwen receives an instruction, TinyGPT
+continues raw text, and the two use different tokenizers, so their perplexities
+cannot be compared.
+
+**Attention analysis.** Heatmaps of the four heads in the first block show which
+earlier tokens each position attends to, linking back to the Chapter 1 equations.
+
+**Limitations specific to this chapter**
+
+- The data comes from another model, so test perplexity reflects Qwen-style text, not human writing
+- Prompts are templated, so near-duplicate stories may appear across train and test
+- The vocabulary is built from training text only, so unseen words become `<unk>`
+- Qwen also serves as the comparison model, so the comparison is not independent
+
+To reproduce Chapter 4 without retraining, load the saved weights:
+
+```python
+model.load_state_dict(torch.load("ch4_tinygpt_best.pt", map_location="cpu"))
+```
+
+The split must use the same `set_seed()` and the same stories file, or the
+vocabulary will differ and loading will fail with a size mismatch.
 
 ---
 
@@ -233,10 +326,20 @@ numpy
 pandas
 matplotlib
 torch
+transformers
 jupyterlab
 ```
 
-Open the notebook and run the cells from top to bottom. A GPU is not required.
+Open the notebooks and run the cells from top to bottom. A GPU is not required.
+
+Chapter 4 also needs the Qwen3-0.6B weights in `models/Qwen3-0.6B/` (about 1.5 GB, not stored in the repo). Download them once with:
+
+```python
+from huggingface_hub import snapshot_download
+snapshot_download(repo_id="Qwen/Qwen3-0.6B", local_dir="models/Qwen3-0.6B")
+```
+
+The model is public, so no Hugging Face token is needed. Never commit a token to this repository.
 
 ---
 
@@ -275,7 +378,7 @@ model.load_state_dict(torch.load("tinygpt_best.pt", map_location="cpu"))
 
 ## Results
 
-Fill in after running the notebook.
+Chapter 3. Fill in after running the notebook.
 
 | Metric | Value |
 |---|---|
@@ -285,6 +388,8 @@ Fill in after running the notebook.
 | Random-guess perplexity (V) | _add value_ |
 | Generalization gap (val - train loss) | _add value_ |
 | Best configuration found | _add value_ |
+
+Chapter 4 results are in the [Chapter 4](#chapter-4-training-on-qwen-generated-stories) section.
 
 Add screenshots of your plots, for example:
 
@@ -299,10 +404,11 @@ Add screenshots of your plots, for example:
 
 - Very small dataset, so validation results are noisy
 - Lowercase word-level tokenizer; unseen words become `<unk>`
-- Short context window (16 tokens) and a small model
+- Short context window and a small model
 - Learned positional embeddings cannot extrapolate past the block size
 - Each experiment uses a single random seed
 - Early experiments trained and tested on the same repeated text, which measures memorization rather than generalization
+- Chapter 4 trains on text written by another model, so its test scores do not show performance on human text
 
 ---
 
@@ -310,10 +416,12 @@ Add screenshots of your plots, for example:
 
 - Train on a larger corpus
 - Use BPE subword tokenization and keep case
-- Add a separate test split
-- Add learning-rate warmup and cosine decay
 - Average experiments across several seeds
 - Try rotary or sinusoidal positional encodings
+- Add learning-rate warmup and cosine decay
+- Remove near-duplicate stories and report the unknown-token rate
+- Compare models with a tokenizer-independent metric such as bits per character
+- Fine-tune the pretrained model with LoRA (Chapter 5)
 
 ---
 
@@ -322,6 +430,7 @@ Add screenshots of your plots, for example:
 1. Vaswani et al., *Attention Is All You Need*, 2017
 2. NumPy documentation: https://numpy.org/doc/
 3. PyTorch documentation: https://pytorch.org/docs/
+4. Qwen Team, *Qwen3 Technical Report*, 2025
 
 ---
 
