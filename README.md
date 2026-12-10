@@ -57,6 +57,8 @@ The final result is a small **decoder-only language model** that is trained, eva
 
 > **Core idea:** understand each operation well enough to rebuild it, not just call a library.
 
+https://huggingface.co/Qwen
+
 ---
 
 ## Project Objectives
