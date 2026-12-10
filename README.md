@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/License-Educational-orange?style=flat-square" alt="License"/>
 </p>
 
-**Hemant Thapa** | Student ID `4084551` | University of East London
+**Hemant Thapa** | University of East London
 
 [u4084551@uel.ac.uk](mailto:u4084551@uel.ac.uk)
 
