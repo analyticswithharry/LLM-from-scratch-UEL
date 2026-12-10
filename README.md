@@ -267,14 +267,6 @@ templated prompts (name, object, place) and split 90% train, 5% validation and
 | Parameters | 74,291 | _add value_ |
 | Vocabulary | _add value_ | _add value_ |
 
-**Results**
-
-| Split | Loss | Accuracy (%) | Perplexity |
-|---|---|---|---|
-| Train | _add_ | _add_ | _add_ |
-| Validation | _add_ | _add_ | _add_ |
-| Test | _add_ | _add_ | _add_ |
-
 Random-guess perplexity equals the vocabulary size. Best epoch: _add_.
 
 ![Chapter 4 results](ch4_results.png)
@@ -439,8 +431,6 @@ Add screenshots of your plots, for example:
 **Hemant Thapa**
 University of East London | Student ID 4084551
 [u4084551@uel.ac.uk](mailto:u4084551@uel.ac.uk)
-
-Released for educational purposes. Add a license such as MIT if you want others to reuse the code.
 
 <div align="center">
 
